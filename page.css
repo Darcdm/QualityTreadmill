@@ -1,0 +1,41 @@
+/* Landing page for Getting off the manual testing treadmill.
+   Piece layer: uses brand-base.css + mood-site.css, with <body class="c-happiness">.
+   Based on the FindingWhatWorks page.css. */
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; font-size: 1.125rem; }
+.wrap { max-width: 56rem; margin: 0 auto; padding: 0 16px; }
+
+/* Header: dark, then the lanyard */
+.top { padding: 3.25rem 0 2.75rem; }
+.hero { display: grid; grid-template-columns: 1fr 19rem; gap: 2.5rem; align-items: center; }
+.top .kicker { margin: 0; font-weight: 700; color: var(--concept); letter-spacing: .02em; }
+.top h1 { margin: .6rem 0 0; font-size: clamp(2.4rem, 7vw, 4.2rem); line-height: 1.02; font-weight: 800; text-wrap: balance; }
+.top .sub { margin: .9rem 0 0; font-size: clamp(1.2rem, 3.4vw, 1.6rem); color: var(--concept); }
+.art { margin: 0; padding: 8px; background: var(--on); border-radius: var(--radius); outline: var(--stitch-width) dashed var(--concept); outline-offset: 6px; }
+.art img { display: block; width: 100%; height: auto; filter: grayscale(1); border-radius: calc(var(--radius) - 4px); }
+
+main { padding: 2.75rem 0 1rem; }
+main section { padding-top: 2.25rem; }
+h2 { font-size: clamp(1.5rem, 4.2vw, 2rem); margin: 0; }
+p { margin: .6rem 0 0; }
+main a { color: var(--concept-text); }
+:focus-visible { outline-color: var(--concept-text); }
+.surface-dark :focus-visible { outline-color: var(--concept); }
+
+/* The one link that matters */
+a.card.slides { display: block; text-decoration: none; padding: 1.6rem 1.75rem 1.5rem; }
+a.card.slides:hover { background: color-mix(in srgb, var(--concept) 18%, var(--card)); }
+a.card.slides .k { font-size: .95rem; font-weight: 700; color: var(--concept-text); }
+a.card.slides h2 { margin-top: .3rem; font-size: clamp(1.6rem, 4.6vw, 2.2rem); color: var(--ink); }
+a.card.slides p { color: var(--ink-muted); font-size: 1.05rem; }
+
+.credits { margin: .8rem 0 0; padding-left: 1.2rem; color: var(--ink-muted); }
+.credits li { margin-top: .4rem; }
+
+footer.foot { padding: 2rem 0 3rem; color: var(--ink-muted); font-size: 1rem; }
+footer.foot p { margin: .3rem 0 0; }
+
+@media (max-width: 760px) {
+  .hero { grid-template-columns: 1fr; gap: 2rem; }
+  .art { max-width: 22rem; }
+}
