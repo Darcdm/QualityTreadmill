@@ -1,0 +1,6 @@
+*.backup*.html
+
+# Obsidian and editor files
+.obsidian/
+.DS_Store
+Thumbs.db

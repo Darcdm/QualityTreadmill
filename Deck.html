@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="en-GB" data-mood="site"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting off the Treadmill</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&amp;family=Bricolage+Grotesque:opsz,wght@12..96,600..800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="brand-base.css">
+<link rel="stylesheet" href="mood-site.css">
+<style>
+/* ============================================================
+   Getting off the manual testing treadmill · Quality Champions
+   Manchester Tech Festival 2023, rebuilt 2026
+   Brand kit v1.0.1 · mood: Site · concept: Quality through Happiness
+   Keys: → Space click = next · ← = back · N = notes · E = edit
+         Ctrl+S = save · F = fullscreen · Home/End
+   Dashed boxes = still to fill. No AI images: the treadmill, waterfall
+   and ripple are plain SVG and boxes in this file, coloured from the kit.
+   Brand comes from brand-base.css and mood-site.css. This block holds
+   the deck mechanics and the piece's own layouts and motifs, using
+   kit variables only.
+   ============================================================ */
+
+/* ---------- stage ---------- */
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
+body { -webkit-font-smoothing: antialiased; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.stage { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: center; }
+.stage > .slide { position: absolute; inset: 0; width: 1600px; height: 900px; opacity: 0; pointer-events: none; transition: opacity .5s ease; }
+.stage > .slide.active { opacity: 1; pointer-events: auto; }
+.slide .notes { display: none; }
+.f { opacity: 0; transition: opacity .5s ease; }
+.f.on { opacity: 1; }
+.slide .abs { position: absolute; z-index: 3; }
+.slide .motif { position: absolute; z-index: 2; }
+
+/* Crossing slides: give the light band the same text variables as .surface-light */
+.cross-in, .cross-out { --text-muted: var(--ink-muted); --link: var(--c1-text); --edge: var(--c1-text); }
+.cross-out .acts { color: var(--on); --text-muted: var(--on-muted); }
+
+/* ---------- piece type, all on the kit's five steps ---------- */
+.slide .kicker { font-weight: 700; color: var(--link); }
+.slide .h-fit { font-size: 4.4cqw; } /* the starter's own size for long headings */
+.slide .say { font-style: italic; }
+.slide .muted { color: var(--text-muted); }
+.items { display: flex; flex-direction: column; gap: 1cqw; }
+.slide .items p { font: 700 var(--t-body)/1.3 var(--font-body); }
+.slide .items p.s-body { font-weight: 400; color: var(--text-muted); }
+.slide .lead { font-size: var(--t-body); line-height: 1.35; }
+
+/* band: a one-line card that lands the point */
+.slide .band { width: fit-content; max-width: 100%; }
+.slide .band p { font-weight: 700; }
+.slide .card span.todo { display: inline-block; font-size: .92em; color: inherit; line-height: inherit; }
+
+/* chips: kit tag shape, body size */
+.chips { display: flex; flex-wrap: wrap; gap: 1cqw; }
+.chips span { font: 700 var(--t-body)/1.2 var(--font-body); padding: .35em .85em; border-radius: 999px; border: 2px solid currentColor; background: var(--card); color: var(--ink); }
+
+/* image placeholder: dashed and hatched, nothing generated */
+.ph { position: relative; border: .3cqw dashed currentColor; border-radius: calc(var(--radius) * 1.3);
+  background: repeating-linear-gradient(45deg, color-mix(in srgb, currentColor 9%, transparent) 0 1cqw, transparent 1cqw 2cqw); }
+.ph .lbl { position: absolute; left: 1.2cqw; right: 1.2cqw; bottom: 1.2cqw; padding: .8cqw 1.1cqw; background: var(--card); color: var(--ink);
+  border-radius: var(--radius); font-size: var(--t-caption); line-height: 1.35; }
+.ph .lbl b { display: block; }
+
+/* section tracker: the belt. The current section shows its name */
+.acts { position: absolute; right: 5cqw; bottom: 2.4cqw; z-index: 3; display: flex; gap: .6cqw; align-items: center; color: var(--text-muted); }
+.acts i { font: 700 var(--t-caption)/1 var(--font-body); font-style: normal; padding: .3em .55em; min-width: 1.9em; text-align: center; border-radius: 999px; border: 2px solid currentColor; }
+.acts i span { display: none; }
+.acts i.now { background: var(--concept); border-color: var(--concept); color: var(--button-ink); padding: .3em .8em; }
+.acts i.now span { display: inline; }
+.bg-frame .acts { bottom: 3.6cqw; right: 4.4cqw; } /* inside the stitched frame */
+
+/* ---------- slide layouts ---------- */
+.in.top { justify-content: flex-start; }
+.in.tight { padding-top: 4.5cqw; padding-bottom: 5cqw; }
+.title-in { padding-right: 38cqw !important; }
+.split-top { gap: 1.2cqw; }
+.split-bottom, .seam-bottom { display: flex; flex-direction: column; gap: 1.8cqw; }
+
+/* 2 · who am I */
+.who { padding-right: 31cqw; display: flex; flex-direction: column; gap: 2.4cqw; }
+.shift { display: flex; gap: 2cqw; align-items: center; }
+.slide .was { color: var(--text-muted); text-decoration: line-through; text-decoration-color: var(--concept-text); text-decoration-thickness: .5cqw; }
+/* photos and art: rounded like the kit's cards. Credits are in Images/CREDITS.md and the notes */
+.slide .photo { position: absolute; z-index: 3; display: block; object-fit: cover; border-radius: calc(var(--radius) * 1.3); }
+.who-photo { right: 6cqw; top: 5cqw; width: 25cqw; height: 40cqw; object-position: 50% 20%; } /* pinned across the seam */
+.art { right: 6cqw; top: 6cqw; width: 27cqw; height: 42cqw; object-position: 62% 40%; }
+.with-art .in { padding-right: 37cqw; }
+.with-art .pair { grid-template-columns: 1fr; gap: 2cqw; }
+
+/* 6 · the waterfall */
+.slide .fall { width: 300px; height: 92px; padding: 0; display: flex; align-items: center; justify-content: center; text-align: center;
+  font: 700 var(--t-body)/1 var(--font-body); }
+.slide .fall.gate { margin: 0; }
+.tix { position: absolute; z-index: 3; width: 150px; height: 52px; border-radius: 8px; background: var(--card); color: var(--ink);
+  border: 2px solid var(--ink); font: var(--t-caption)/48px var(--font-body); text-align: center; }
+
+/* 7 · costs */
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.8cqw; margin-top: .6cqw; }
+.slide .grid4 .card { padding: 2cqw 2.2cqw; }
+
+/* 8 · columns */
+.cols { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 3cqw; margin-top: 1cqw; }
+.slide .colhead { font: 700 var(--t-sub)/1.1 var(--font-head); color: var(--link); margin-bottom: 1.4cqw; }
+.slide .colhead.stitch-under::after { margin-top: .8cqw; }
+
+/* 9 · two columns */
+.pair { display: grid; grid-template-columns: 1fr 1.05fr; gap: 4cqw; align-items: start; margin-top: 1.4cqw; }
+
+/* 11 · speech bubbles */
+.bubbles { display: flex; gap: 2.6cqw; align-items: flex-end; margin-bottom: 1.6cqw; }
+.said { position: relative; background: var(--card); color: var(--ink); border-radius: calc(var(--radius) * 1.6); padding: 1.6cqw 2.2cqw;
+  font: 700 var(--t-sub)/1.1 var(--font-body); letter-spacing: -.01em; }
+.said::after { content: ""; position: absolute; left: 2.6cqw; bottom: -1.1cqw; width: 2.4cqw; height: 2.4cqw; background: inherit; transform: rotate(45deg); border-radius: 3px; }
+.said small { display: block; margin-top: .8cqw; font: 700 var(--t-caption)/1 var(--font-body); letter-spacing: 0; color: var(--ink-muted); }
+.said.meh { color: var(--ink-muted); }
+.said.yes { background: color-mix(in srgb, var(--concept) 30%, var(--light)); }
+
+/* 12 · the path: three rows, items flowing */
+.rows { display: flex; flex-direction: column; margin-top: .6cqw; }
+.row { display: grid; grid-template-columns: 15cqw 1fr; gap: 2cqw; align-items: baseline; padding: 1.1cqw 0; }
+.row + .row { border-top: .25cqw dashed var(--edge); }
+.slide .row b { font: 700 var(--t-body)/1.25 var(--font-head); color: var(--link); }
+.slide .flow { font-size: var(--t-body); line-height: 1.32; }
+.flow span + span::before { content: " · "; color: var(--link); font-weight: 700; }
+
+/* 13 · ways off */
+.ways { display: grid; grid-template-columns: 1fr 1fr; gap: 3.4cqw 4cqw; margin-top: 2cqw; }
+.way { display: flex; gap: 1.6cqw; align-items: baseline; }
+.way .n { flex: none; width: 5.5cqw; font: 800 var(--t-display)/.85 var(--font-head); color: var(--link); }
+.way .t { font: 700 var(--t-sub)/1.1 var(--font-head); }
+
+/* 15 · toolbox */
+.tools { display: grid; grid-template-columns: 1fr 1fr; gap: 4cqw; margin-top: 1cqw; }
+.tool-col { display: flex; flex-direction: column; gap: 1.2cqw; }
+.tool { display: grid; grid-template-columns: 15cqw 1fr; gap: 1.4cqw; align-items: baseline; }
+.slide .tool b { font: 700 var(--t-body)/1.25 var(--font-head); color: var(--link); }
+.slide .tool p { font-size: var(--t-body); line-height: 1.3; }
+
+/* 16 · ripple */
+.ripple-in { padding-right: 46cqw !important; }
+
+/* 17 · takeaways */
+.takes { display: grid; grid-template-columns: 1fr 1fr; gap: 2.2cqw 3.4cqw; align-items: start; margin-top: .6cqw; }
+.take { display: grid; grid-template-columns: 3.2cqw 1fr; gap: 1cqw; align-items: baseline; }
+.take .n { font: 800 var(--t-sub)/1 var(--font-head); color: var(--link); }
+.slide .take .t, .slide .takes .band .t { font: 700 var(--t-body)/1.25 var(--font-body); }
+.slide .take .d { font-size: var(--t-body); line-height: 1.3; color: var(--text-muted); margin-top: .3cqw; }
+.slide .takes .band { width: auto; }
+
+/* 19 · close */
+.close-grid { display: grid; grid-template-columns: 1fr 24cqw; gap: 4cqw; align-items: start; }
+.refs { display: flex; flex-direction: column; gap: 1.4cqw; }
+.slide .ref b { display: block; font: 700 var(--t-sub)/1.15 var(--font-head); }
+.slide .ref p { font-size: var(--t-body); line-height: 1.3; color: var(--text-muted); }
+.close-side { display: flex; flex-direction: column; gap: 1.2cqw; }
+.qr-box { display: flex; flex-direction: column; gap: .8cqw; }
+.qr-code { width: 14cqw; padding: .9cqw; background: #fff; border-radius: var(--radius); }
+.qr-code svg { display: block; width: 100%; height: auto; }
+.slide .about { padding: 1.4cqw 2cqw; }
+.slide .about b { font-size: var(--t-body); margin-bottom: .2cqw; }
+
+/* 1 · the broadside, pinned up like a print: greyscale takes out the cream paper (the file is
+   unchanged), and the flat concept shadow comes after it so it keeps its colour */
+.slide .engraving { right: 5cqw; top: 14cqw; width: 32cqw; height: auto; border-radius: 6px;
+  filter: grayscale(1) contrast(1.15) brightness(1.05) drop-shadow(var(--sticker-offset) var(--sticker-offset) 0 var(--concept)); }
+
+/* ---------- chrome (added at runtime, never saved) ---------- */
+.ui-count { position: fixed; right: 14px; top: 10px; z-index: 20; font: 12px/1 var(--font-body); color: color-mix(in srgb, var(--on) 45%, transparent); pointer-events: none; }
+.ui-notes { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: none; max-height: 38vh; overflow: auto;
+  padding: 16px 28px 24px; background: var(--dark); color: var(--on); font: 18px/1.55 var(--font-body);
+  border-top: 6px solid; border-image: linear-gradient(90deg, var(--c1) 0 40%, var(--c2) 40% 70%, var(--c3) 70% 90%, var(--c4) 90%) 1; }
+body.show-notes .ui-notes { display: block; }
+.ui-notes h4 { margin: 0 0 8px; font: 700 12px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--c1); }
+.ui-notes .body p { margin: 0; }
+.ui-notes .body p + p { margin-top: 6px; }
+.ui-notes .ref-h { margin-top: 18px !important; padding-top: 12px; border-top: 2px dashed var(--on-muted); font: 700 12px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--c2); }
+.ui-notes .ref { position: relative; padding-left: 18px; font-size: 15px; line-height: 1.45; color: var(--on-muted); }
+.ui-notes .ref::before { content: "›"; position: absolute; left: 2px; color: var(--c2); font-weight: 700; }
+.ui-notes .by { font: 700 13px/1 var(--font-body); letter-spacing: .06em; color: var(--c2); margin-right: 4px; }
+.ui-notes .by.later { color: var(--c4); }
+.ui-notes .body:empty::before { content: "No notes yet."; color: var(--on-muted); font-style: italic; }
+
+.ui-bar { position: fixed; left: 50%; top: 10px; transform: translateX(-50%); z-index: 40; display: none; align-items: center; gap: 8px;
+  padding: 6px 8px 6px 16px; border-radius: 999px; background: var(--dark); color: var(--on); font: 14px/1 var(--font-body);
+  box-shadow: 0 0 0 2px var(--on-muted); white-space: nowrap; }
+body.editing .ui-bar { display: flex; }
+.ui-bar b { font-weight: 700; margin-right: 6px; }
+.ui-bar .state { color: var(--c1); min-width: 96px; }
+.ui-bar .state.dirty { color: var(--c3); }
+.ui-bar button { font: 700 14px/1 var(--font-body); color: var(--dark); background: var(--on); border: 2px solid transparent; border-radius: 999px; padding: 9px 14px; cursor: pointer; }
+.ui-bar button.ghost { background: transparent; color: var(--on); border-color: color-mix(in srgb, var(--on) 40%, transparent); }
+.ui-bar button:hover { filter: brightness(1.08); }
+.ui-hint { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 20; font: 13px/1.4 var(--font-body);
+  color: var(--on); background: color-mix(in srgb, var(--dark) 88%, transparent); padding: 8px 14px; border-radius: 999px; transition: opacity 1s; white-space: nowrap; }
+.ui-hint.fade { opacity: 0; pointer-events: none; }
+.ui-pad { position: fixed; right: 12px; bottom: 12px; z-index: 35; display: none; gap: 6px; padding: 6px; border-radius: 999px;
+  background: color-mix(in srgb, var(--dark) 88%, transparent); transition: opacity .4s; }
+.ui-pad button { min-width: 48px; height: 44px; padding: 0 14px; border: 2px solid transparent; border-radius: 999px; background: transparent; color: var(--on);
+  font: 700 16px/1 var(--font-body); cursor: pointer; }
+.ui-pad button:active, .ui-pad button.on { background: color-mix(in srgb, var(--on) 20%, transparent); }
+.ui-pad.dim { opacity: .25; }
+@media (pointer: coarse) { .ui-pad { display: flex; } }
+body.show-notes .ui-pad { bottom: calc(var(--notes-h, 0px) + 12px); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@page { size: 1600px 900px; margin: 0; }
+@media print {
+  html, body { width: 1600px; height: auto; overflow: visible; background: none; }
+  .stage { position: static; left: 0 !important; top: 0 !important; transform: none !important; width: 1600px; height: auto; }
+  .stage > .slide { position: relative; opacity: 1; width: 1600px; height: 900px; break-after: page; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .f { opacity: 1; transition: none; }
+  [data-ui] { display: none !important; }
+}
+
+body.editing .f { opacity: 1; }
+body.editing [data-e] { outline: 2px dashed color-mix(in srgb, currentColor 50%, transparent); outline-offset: 6px; border-radius: 4px; cursor: text; }
+body.editing [data-e]:hover { outline-color: currentColor; }
+body.editing [data-e]:focus { outline: 3px solid currentColor; }
+body.editing .ui-notes .body { outline: 2px dashed var(--on-muted); outline-offset: 6px; border-radius: 4px; min-height: 3em; cursor: text; }
+body.editing .ui-notes .body:focus { outline: 3px solid var(--on); }
+</style>
+</head>
+<body class="c-happiness">
+<div class="stage">
+
+<!-- ================= 0 · Start ================= -->
+
+<!-- 1 · TITLE: dark -->
+<section class="slide surface-dark" data-title="Title">
+  <div class="in title-in">
+    <p class="s-caption kicker" data-e="">Manchester Tech Festival 2023 · Updated 2026</p>
+    <h1 class="s-display" data-e="">Getting off the manual testing treadmill</h1>
+    <p class="s-sub accent" data-e="">Quality Champions</p>
+  </div>
+  <p class="footer" data-e="">Luke LR</p>
+  <img class="photo engraving" src="Images/treadmill-brixton-broadside.jpg" width="975" height="755" alt="'The Tread-Mill': an early 1800s print of prisoners stepping on a long treadwheel in a prison yard, watched by men in top hats.">
+
+  <div class="acts" aria-hidden="true"><i class="now">0<span> Start</span></i><i>1<span> Champion</span></i><i>2<span> Treadmills</span></i><i>3<span> Path</span></i><i>4<span> Ways off</span></i><i>5<span> Habit</span></i></div>
+  <div class="slide-lanyard"></div>
+  <aside class="notes"><p>This is an updated version of a talk I gave at Manchester Tech Festival in 2023. All I've really changed are the visuals so it fits with where I am now.</p><p>Image: "The Tread-Mill", a broadside about the treadmill at Brixton Prison, London, dated c. 1817 by the British Library. Public domain, via Wikimedia Commons. On the slide it's shown in greyscale; the original is black ink on cream paper.</p></aside>
+</section>
+
+<!-- 2 · CROSSING IN: off the dark title -->
+<section class="slide cross-in" data-title="Who am I">
+  <div class="cross-band dark">
+    <p class="s-caption kicker" data-e="">Hello</p>
+    <h2 class="s-heading h-fit" data-e="" style="max-width:62%">Who am I, and what am I going on about?</h2>
+  </div>
+  <div class="cross-band light">
+    <div class="who">
+      <div class="items">
+        <p data-e="">QA Consultant and Author</p>
+        <p class="s-body" data-e="">Articles, talks, wandering thoughts and fantasy ideas</p>
+      </div>
+      <div class="shift f" data-step="1">
+        <p class="s-heading was" data-e="">Reactive</p>
+        <svg viewBox="0 0 90 40" width="90" height="40" aria-hidden="true"><path d="M4 20 H78 M62 6 L80 20 L62 34" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        <p class="s-heading f" data-step="2" data-e=""><span class="accent">Proactive</span></p>
+      </div>
+    </div>
+  </div>
+  <img class="photo who-photo" src="Images/luke-speaking-motacon-2026.jpg" width="819" height="1068" alt="Luke on stage, mid-sentence with a microphone, wearing a black denim jacket covered in colourful pins.">
+  <div class="acts" aria-hidden="true"><i class="now">0<span> Start</span></i><i>1<span> Champion</span></i><i>2<span> Treadmills</span></i><i>3<span> Path</span></i><i>4<span> Ways off</span></i><i>5<span> Habit</span></i></div>
+  <aside class="notes"><p>Brief intro</p><p><b>The central challenge:</b> creating a voice for quality that builds each person's own knowledge of quality in their area.</p><p><b>Secondary challenge:</b> over-reliance on gatekeeper testing, and the need for a shift in mindset.</p><p>My personal experience of these challenges</p><p>The need for a shift in mindset: <b>from reactive to proactive QA.</b></p><p>Photo: Luke speaking at MoTaCon 2026, by Oliver Denton</p></aside>
+</section>
+
+<!-- 3 · STATEMENT: seam -->
+<section class="slide surface-light bg-seam" data-title="Everyone contributes">
+  <div class="in">
+    <div class="seam-top"><h2 class="s-heading" data-e="">Everyone, no matter their role, contributes to a product's quality.</h2></div>
+    <div class="seam-bottom">
+      <div class="chips f" data-step="1"><span data-e="">Developers</span><span data-e="">QAs</span><span data-e="">PMs</span><span data-e="">Anybody willing to take it on</span></div>
+      <div class="card stitched band f" data-step="2"><p class="s-sub" data-e="">This talk isn't really about testing.</p></div>
+    </div>
+  </div>
+  <div class="acts" aria-hidden="true"><i class="now">0<span> Start</span></i><i>1<span> Champion</span></i><i>2<span> Treadmills</span></i><i>3<span> Path</span></i><i>4<span> Ways off</span></i><i>5<span> Habit</span></i></div>
+  <aside class="notes"><p><b>Who can benefit from this talk:</b> developers, QAs, PMs, and anybody willing to take on the task.</p><p><b>Scope and aim:</b> this talk isn't really about testing. It's about ways to make quality better at each stage, so we don't need so much end-of-project testing.</p><p>The talk is relevant to different roles, and each role can help in its own way.</p></aside>
+</section>
+
+<!-- ================= 1 · The Champion ================= -->
+
+<!-- 4 · PART BREAK: pinstripe -->
+<section class="slide surface-light bg-part" data-title="Quality Champions">
+  <div class="in">
+    <p class="s-caption kicker" data-e="">The role</p>
+    <h2 class="s-heading" data-e="">Quality Champions</h2>
+    <p class="s-sub muted" data-e="">nurture a proactive culture of quality, within and across teams.</p>
+    <div class="cards">
+      <div class="card stitched f" data-step="1"><b data-e="">QA Engineer</b><span data-e="">Tester of code, finder of flaws</span></div>
+      <div class="card stitched f" data-step="2"><b data-e="">Quality Champion</b><span data-e="">Quality's proactive promoter</span></div>
+      <div class="card card--sticker f" data-step="3"><b data-e="">Quality for its own sake.</b></div>
+    </div>
+  </div>
+  <div class="acts" aria-hidden="true"><i>0<span> Start</span></i><i class="now">1<span> Champion</span></i><i>2<span> Treadmills</span></i><i>3<span> Path</span></i><i>4<span> Ways off</span></i><i>5<span> Habit</span></i></div>
+  <aside class="notes"><p>What a Quality Champion is, and why you need one.</p><p><b>QA Engineer:</b> tester of code, finder of flaws.</p><p><b>Quality Champion:</b> quality's proactive promoter.</p><p><b>Responsibilities:</b> fostering a quality-driven mindset, promoting collaboration, and helping the team adopt best practices.</p><p><b>Ultimately,</b> Quality Champions should strive for quality for its own sake.</p><p>Even when people have other motives, they're still making things better.</p></aside>
+</section>
+
+<!-- 5 · WORDS: top-and-bottom split, concept tint -->
+<section class="slide surface-light split-h tint" data-title="You do nothing">
+  <div class="in">
+    <div class="split-top">
+      <h2 class="s-heading" data-e="">In that sense, you do nothing.</h2>
+      <p class="s-sub f" data-step="1" data-e="">You help other people do their work, with an eye on quality.</p>
+    </div>
+    <div class="split-bottom">
+      <div class="items f" data-step="2">
+        <p data-e="">Grow a quality mindset</p>
+        <p data-e="">Get people working together</p>
+        <p data-e="">Let good practice come from the people who know it</p>
+      </div>
+      <p class="s-sub say muted f" data-step="3" data-e="">Champions are change agents.</p>
+    </div>
+  </div>
+  <div class="acts" aria-hidden="true"><i>0<span> Start</span></i><i class="now">1<span> Champion</span></i><i>2<span> Treadmills</span></i><i>3<span> Path</span></i><i>4<span> Ways off</span></i><i>5<span> Habit</span></i></div>
+  <aside class="notes"><p><b>This isn't about doing the hands-on work.</b> In that sense, you do nothing.</p><p>The idea is to help others do their work with an eye on how it affects overall quality.</p><p>Foster a quality-driven mindset.</p><p>Promote collaboration and best practices, driven by the people who know them.</p><p>Quality Champions act as <b>change agents</b>.</p><p>Use strategies that promote a culture of quality.</p></aside>
+</section>
+
+<!-- ================= 2 · Two treadmills ================= -->
+
+<!-- 6 · PART BREAK, with the waterfall -->
+<section class="slide surface-light bg-part" data-title="The manual treadmill">
+  <div class="in top">
+    <p class="s-caption kicker" data-e="">The problem</p>
+    <h2 class="s-heading" data-e="">The manual treadmill</h2>
+  </div>
+  <div class="card stitched fall abs" data-e="" style="left:112px;top:290px">Plan</div>
+  <div class="card stitched fall abs" data-e="" style="left:442px;top:370px">Design</div>
+  <div class="card stitched fall abs" data-e="" style="left:772px;top:450px">Build</div>
+  <div class="card card--sticker fall gate abs f" data-step="1" data-e="" style="left:1102px;top:530px">QA sign-off</div>
+  <div class="tix f" data-step="2" style="left:1110px;top:452px;transform:rotate(-6deg)">ticket</div>
+  <div class="tix f" data-step="2" style="left:1268px;top:440px;transform:rotate(5deg)">ticket</div>
+  <div class="tix f" data-step="2" style="left:1180px;top:392px;transform:rotate(-2deg)">ticket</div>
+  <div class="tix f" data-step="2" style="left:1330px;top:378px;transform:rotate(-8deg)">ticket</div>
+  <div class="card stitched band abs f" data-step="3" style="left:112px;top:672px"><p class="s-sub" data-e="">Quality becomes the gatekeeper. And the bottleneck.</p></div>
+  <div class="acts" aria-hidden="true"><i>0<span> Start</span></i><i>1<span> Champion</span></i><i class="now">2<span> Treadmills</span></i><i>3<span> Path</span></i><i>4<span> Ways off</span></i><i>5<span> Habit</span></i></div>
+  <aside class="notes"><p><b>Outrun the manual treadmill.</b></p><p>The manual treadmill is a reactive QA approach. Code gets handed to QAs for sign-off at the bottom of the waterfall. That forces quality, and QAs, into being a <b>gatekeeper and a bottleneck</b> to releases.</p></aside>
+</section>
+
+<!-- 7 · CONTENT: stitched frame. The sticker card is the one that matters -->
+<section class="slide surface-light bg-frame" data-title="What it costs">
+  <div class="in">
+    <p class="s-caption kicker" data-e="">The manual treadmill</p>
+    <h2 class="s-heading" data-e="">It costs more than time.</h2>
+    <div class="grid4 f" data-step="1">
+      <div class="card stitched"><b data-e="">Late deliveries</b></div>
+      <div class="card stitched"><b data-e="">Lower-quality products</b></div>
+      <div class="card stitched"><b data-e="">Higher costs</b></div>
+      <div class="card card--sticker"><b data-e="">Lower morale</b></div>
+      <div class="card stitched"><b data-e="">Less room to innovate</b></div>
+      <div class="card stitched"><b data-e="">Slow feedback</b></div>
+      <div class="card stitched"><b data-e="">Losing your edge</b></div>
+      <div class="card stitched"><b data-e="">Less learning</b></div>
+    </div>
+    <p class="s-sub say f" data-step="2" data-e="">I'd now call morale psychological safety</p>
+  </div>
+  <div class="acts" aria-hidden="true"><i>0<span> Start</span></i><i>1<span> Champion</span></i><i class="now">2<span> Treadmills</span></i><i>3<span> Path</span></i><i>4<span> Ways off</span></i><i>5<span> Habit</span></i></div>
+  <aside class="notes"><p><b>Consequences of the manual treadmill</b></p><p><b>Delayed deliveries.</b> Manual testing near the end of the SDLC can badly delay delivery, because tests take time to run and re-run, especially as the code changes.</p><p><b>Lower-quality products.</b> Manual testing rushed to meet deadlines can miss defects.</p><p><b>Increased costs.</b> Manual testing is labour-intensive and slow, and often needs more people, which raises project costs.</p><p><b>Reduced morale.</b> The pressure and monotony of repetitive manual testing can lower morale and job satisfaction among QA professionals.</p><p><b>Inhibited innovation.</b> When a large share of resources goes to manual testing, there's less time and effort for innovative, proactive QA practices.</p><p><b>Poor feedback loop.</b> Late-stage testing means developers hear about issues late, which makes them harder and slower to fix.</p><p><b>Reduced competitive edge.</b> In a fast-paced market, late delivery and lower quality can seriously reduce a company's competitive edge.</p><p><b>Limited scope for learning and improvement.</b> The focus stays on finding and fixing bugs, not on understanding root causes and improving processes.</p></aside>
+</section>
+
+<!-- 8 · CONTENT: faint pinstripe, alternate light -->
+<section class="slide surface-alt bg-stripe" data-title="Step off earlier">
+  <div class="in">
+    <p class="s-caption kicker" data-e="">The manual treadmill</p>
+    <h2 class="s-heading" data-e="">Step off earlier.</h2>
+    <p class="s-sub muted" data-e="">Use manual testing on purpose, not as the last step.</p>
+    <div class="cols">
+      <div class="f" data-step="1"><h3 class="colhead stitch-under" data-e="">Approaches</h3><div class="items"><p data-e="">Shift left</p><p data-e="">Agile and DevOps</p><p data-e="">TDD and BDD</p></div></div>
+      <div class="f" data-step="2"><h3 class="colhead stitch-under" data-e="">Techniques</h3><div class="items"><p data-e="">Pairing and mobbing</p><p data-e="">Code reviews</p><p data-e="">Amigos and example mapping</p><p data-e="">Exploratory testing</p></div></div>
+      <div class="f" data-step="3"><h3 class="colhead stitch-under" data-e="">Tools</h3><div class="items"><p data-e="">Test automation</p><p data-e="">CI/CD</p><p data-e="">Consistent environments</p></div></div>
+    </div>
+  </div>
+  <div class="acts" aria-hidden="true"><i>0<span> Start</span></i><i>1<span> Champion</span></i><i class="now">2<span> Treadmills</span></i><i>3<span> Path</span></i><i>4<span> Ways off</span></i><i>5<span> Habit</span></i></div>
+  <aside class="notes"><p><b>Solution:</b> get the most out of manual testing by applying it strategically.</p><p><b>Approaches</b></p><p><b>Shift left.</b> Move testing earlier in the SDLC to catch and fix issues sooner.</p><p><b>Agile and DevOps practices.</b> These encourage continuous feedback, collaboration and iterative improvement.</p><p><b>TDD (test-driven development).</b> Write tests before the code, so the code is correct as it's written and there are fewer bugs to catch later.</p><p><b>BDD (behaviour-driven development).</b> A collaborative approach that builds shared understanding and specifications from the system's desired behaviour.</p><p><b>Tools (automation)</b></p><p><b>Automated testing tools:</b> Selenium, JUnit, TestNG and Cucumber speed up testing and make it repeatable.</p><p><b>CI/CD tools:</b> Jenkins and GitHub/GitLab Actions automate integration and deployment.</p><p><b>Containerisation and orchestration:</b> Docker and Kubernetes create and manage consistent test environments, which removes environment-specific issues.</p><p><b>Techniques</b></p><p><b>Pairing.</b> Pair programming or pair testing shares knowledge, improves code and test quality, and gives immediate feedback.</p><p><b>Mob programming.</b> Working on code together in small groups builds in quality and shared understanding from the start.</p><p><b>Code reviews.</b> Regular reviews support code quality, shared understanding and learning across the team.</p><p><b>Three Amigos / Example Mapping / Triforce.</b> A meeting with someone from business, development and testing, to agree on requirements and expectations.</p><p><b>Exploratory testing.</b> Draws on the tester's creativity, experience and knowledge to find issues that scripted testing may miss.</p><p><span class="by later">[Later writing: QualityTreadmill_ThreeYearsOn]</span> The slide says "Amigos" without the "three": "I drop the '3' because roles flex. Add a designer or others."</p></aside>
+</section>
+
+<!-- 9 · CONTENT: lanyard spine -->
+<section class="slide surface-light bg-spine with-art" data-title="The automation treadmill">
+  <div class="in">
+    <p class="s-caption kicker" data-e="">The other treadmill</p>
+    <h2 class="s-heading h-fit" data-e="">Don't swap one treadmill for another.</h2>
+    <div class="pair">
+      <div class="items f" data-step="1">
+        <p data-e="">Leaning too hard on automation</p>
+        <p data-e="">A suite that eats your time</p>
+        <p data-e=""><span class="accent">A false sense of security</span></p>
+      </div>
+      <div class="card stitched f" data-step="2"><b data-e="">Been there</b><span data-e="">Told to focus on UI automation. Edge cases went untested. Defects escaped. You can imagine where the blame fell.</span></div>
+    </div>
+  </div>
+  <img class="photo art" src="Images/titian-sisyphus.jpg" width="1280" height="1482" alt="Titian's painting of Sisyphus: a man bent double, heaving a huge boulder up a rocky slope.">
+
+  <div class="acts" aria-hidden="true"><i>0<span> Start</span></i><i>1<span> Champion</span></i><i class="now">2<span> Treadmills</span></i><i>3<span> Path</span></i><i>4<span> Ways off</span></i><i>5<span> Habit</span></i></div>
+  <aside class="notes"><p>This slide covers the automation treadmill and the Quality Champion's role in bringing in <i>balanced</i> automation.</p><p><b>The automation treadmill is:</b></p><p>Over-reliance on automated testing.</p><p>Automation becoming a time sink.</p><p>Losing human insight, which leads to missed bugs and a <b>false sense of security</b>.</p><p><span class="by later">[Later writing: The Navigator Problem, 2025]</span> The "Been there" card. From the article: "More than once I've been told to focus on UI automation because it casts a broad net and would catch most things the unit tests didn't. For a long time I even believe UI automation was the best place to start. Each time QAs weren't involved in unit tests, not even for analysis. Automation checks narrow paths; known regressions, golden journeys. Edge cases and emergent behaviour went untested. Defects escaped. You can imagine where the blame fell (even when I had the experience to warn about the issues)."</p><p>Image: Titian, <i>Sisyphus</i>, 1548–49, Museo del Prado, Madrid. Public domain, via Wikimedia Commons. Sisyphus was condemned to push his boulder uphill forever: the treadmill, swapped for a different one.</p></aside>
+</section>
+
+<!-- 10 · STATEMENT: seam -->
+<section class="slide surface-light bg-seam" data-title="Automation is checking">
+  <div class="in">
+    <div class="seam-top"><p class="s-caption kicker" data-e="">The automation treadmill</p><h2 class="s-heading" data-e="">Automation<br>is checking.</h2></div>
+    <div class="seam-bottom">
+      <p class="s-sub f" data-step="1" data-e="">It makes sure a known thing works in a known way.</p>
+      <p class="s-sub f" data-step="2" data-e=""><span class="accent">It doesn't check for what you don't ask it to.</span></p>
+    </div>
+  </div>
+  <div class="acts" aria-hidden="true"><i>0<span> Start</span></i><i>1<span> Champion</span></i><i class="now">2<span> Treadmills</span></i><i>3<span> Path</span></i><i>4<span> Ways off</span></i><i>5<span> Habit</span></i></div>
+  <aside class="notes"><p><b>Why balanced automation matters</b></p><p><b>Silver-bullet thinking.</b> Automation is <i>checking</i>: it confirms that a known thing works in a known way. It doesn't check for anything you don't ask it to.</p></aside>
+</section>
+
+<!-- 11 · CONTENT: pin cluster, alternate light -->
+<section class="slide surface-alt" data-title="Listen to the language">
+  <div class="pin-cluster" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="in">
+    <p class="s-caption kicker" data-e="">The automation treadmill</p>
+    <h2 class="s-heading h-fit" data-e="">Listen to how we talk about tests.</h2>
+    <div class="bubbles">
+      <div class="said meh f" data-step="1" data-e="">"The tests are broken."<small>Blames the check</small></div>
+      <div class="said yes f" data-step="2" data-e="">"The test found something."<small>Trusts the check</small></div>
+    </div>
+    <div class="chips f" data-step="3"><span data-e="">All green, all the time?</span><span data-e="">Skipped tests?</span><span data-e="">Too high or too low in the stack?</span><span data-e="">Coverage in the wrong place?</span></div>
+    <div class="card stitched band f" data-step="4"><p class="s-sub" data-e="">The right tool in the right place.</p></div>
+  </div>
+  <div class="acts" aria-hidden="true"><i>0<span> Start</span></i><i>1<span> Champion</span></i><i class="now">2<span> Treadmills</span></i><i>3<span> Path</span></i><i>4<span> Ways off</span></i><i>5<span> Habit</span></i></div>
+  <aside class="notes"><p><b>Language.</b> "The tests are broken" vs. "the test found something".</p><p><b>Review your tests.</b> Are they all green all the time? Are tests being skipped?</p><p>Are we testing too high or too low in the stack?</p><p>Is there too much coverage in the wrong place?</p><p><b>Use the right tool in the right place.</b></p></aside>
+</section>
+
+<!-- ================= 3 · The path ================= -->
+
+<!-- 12 · CONTENT: selvedge -->
+<section class="slide surface-light bg-selvedge" data-title="The path">
+  <div class="in tight">
+    <p class="s-caption kicker" data-e="">The path</p>
+    <h2 class="s-heading h-fit" data-e="">The path is long, and full of dangers.</h2>
+    <p class="s-body" data-e="">It takes time to find the right path for your teams.</p>
+    <div class="rows">
+      <div class="row f" data-step="1"><b data-e="">People and structure</b><p class="flow" data-e=""><span>Silos</span><span>Roles too rigid, or undefined</span><span>Developer dominance</span><span>Hierarchy</span><span>Resistance to change</span><span>Little training</span><span>Poor communication</span></p></div>
+      <div class="row f" data-step="2"><b data-e="">Organisation</b><p class="flow" data-e=""><span>No buy-in from above (a catch-22)</span><span>Pressure for speed</span><span>No QAs, and no budget for them</span></p></div>
+      <div class="row f" data-step="3"><b data-e="">Process and tech</b><p class="flow" data-e=""><span>No time made early</span><span>Not built for testability or observability</span><span>Owning legacy systems</span><span>Too much manual testing</span><span>Gaps in coverage</span><span>Tech debt ignored</span><span>Inconsistent environments</span><span>No performance monitoring</span></p></div>
+    </div>
+  </div>
+  <div class="acts" aria-hidden="true"><i>0<span> Start</span></i><i>1<span> Champion</span></i><i>2<span> Treadmills</span></i><i class="now">3<span> Path</span></i><i>4<span> Ways off</span></i><i>5<span> Habit</span></i></div>
+  <aside class="notes"><p>The path to a culture of quality is long and filled with dangers. It takes time to navigate and find the right path for your teams.</p><p>Potential blockers to getting there:</p><p><b>People and structure:</b> Siloing: QAs, backend/frontend, competency or team structure, knowledge. Overly defined roles. Undefined roles and responsibilities. Developer dominance. Hierarchical role structures. Resistance to change inside the team. Lack of training or understanding. Inadequate communication.</p><p><b>Organisation and business:</b> Lack of buy-in from above (a catch-22). High business demand for speed. No QAs, and no budget for them.</p><p><b>Process and technical:</b> Not making time for things early. Not building with testability or observability in mind. Gaining ownership of legacy systems. Over-reliance on manual testing. Insufficient test coverage. Ignoring technical debt. Inconsistent testing environments. Lack of performance monitoring.</p></aside>
+</section>
+
+<!-- ================= 4 · Ways off ================= -->
+
+<!-- 13 · PART BREAK: pinstripe -->
+<section class="slide surface-light bg-part" data-title="Four ways off">
+  <div class="in">
+    <p class="s-caption kicker" data-e="">Ways off</p>
+    <h2 class="s-heading" data-e="">Four ways off the treadmill</h2>
+    <div class="ways">
+      <div class="way f" data-step="1"><div class="n">1</div><div class="t" data-e="">Be a voice for quality</div></div>
+      <div class="way f" data-step="2"><div class="n">2</div><div class="t" data-e="">Work across roles</div></div>
+      <div class="way f" data-step="3"><div class="n">3</div><div class="t" data-e="">Explore new tools and methods</div></div>
+      <div class="way f" data-step="4"><div class="n">4</div><div class="t" data-e="">Be proactive</div></div>
+    </div>
+  </div>
+  <div class="acts" aria-hidden="true"><i>0<span> Start</span></i><i>1<span> Champion</span></i><i>2<span> Treadmills</span></i><i>3<span> Path</span></i><i class="now">4<span> Ways off</span></i><i>5<span> Habit</span></i></div>
+  <aside class="notes"><p>This slide gives attendees actionable strategies and a toolkit for building a proactive QA approach in their own organisations.</p><p><b>The four headline strategies</b></p><p>1. Be a voice for quality.</p><p>2. Encourage cross-functional collaboration, and use testers' knowledge across roles.</p><p>3. Explore new tools and methodologies.</p><p>4. Be proactive.</p></aside>
+</section>
+
+<!-- 14 · CONTENT: stitched frame, alternate light -->
+<section class="slide surface-alt bg-frame" data-title="Most people need a reminder">
+  <div class="in">
+    <p class="s-caption kicker" data-e="">Be a voice for quality</p>
+    <h2 class="s-heading" data-e="">Most people just need a reminder.</h2>
+    <div class="card stitched f" data-step="1" style="max-width:1100px"><p class="lead" data-e="">Everyone knows what good looks like in their area. Help them see it, and find ways to do it.</p></div>
+    <div class="chips f" data-step="2" style="margin-top:.6cqw"><span data-e="">Pair: dev to dev, dev to QA</span><span data-e="">Mob on tickets</span><span data-e="">Amigos and example mapping, early</span><span data-e="">Challenge territorialism</span><span data-e="">Tight feedback loops</span><span data-e="">Think laterally</span></div>
+  </div>
+  <div class="acts" aria-hidden="true"><i>0<span> Start</span></i><i>1<span> Champion</span></i><i>2<span> Treadmills</span></i><i>3<span> Path</span></i><i class="now">4<span> Ways off</span></i><i>5<span> Habit</span></i></div>
+  <aside class="notes"><p><b>Be a voice for quality.</b> Each team member knows what good looks like in their area. Help them see that and find ways to do it. It's easy to get bogged down in everything going on, and most people just need a reminder.</p><p><b>Cross-functional collaboration.</b> Promote shift-left testing so QA is involved from the start of the project, which improves collaboration between developers, QAs and the rest of the team. Get pairing going: dev to dev, dev to QA. Mob on tickets. Run Three Amigos and example mapping early. They work for things other than product work too.</p><p><b>Challenge territorialism.</b> Collaboration matters, and so does owning what you know, but break down silos and share knowledge. Get devs writing tests higher up the stack, and get the people testing to learn what the devs are doing.</p><p><b>Tool integration.</b> Build automated testing tools into the development process, for example Selenium for web apps or JUnit for Java.</p><p><b>Feedback loops.</b> Set up strong feedback loops so issues are found and dealt with quickly, for example through daily stand-ups or regular retrospectives.</p><p><b>Promote a culture of quality.</b> Encourage everyone on the team, not just the QA professionals, to own quality. Recognition programmes or quality-focused performance metrics can help. Also note I talk about You get what you measure for.</p><p><b>Think laterally.</b> Don't just follow the trodden path. Ask what you can do to help others do their best work.</p><p><b>Toolkit summary.</b> Testing approaches: shift left, TDD, BDD. Collaboration and communication: Agile and DevOps practices, pair programming/testing, mob programming, Three Amigos, code reviews. Continuous improvement: CI/CD, regular training programmes, continuous learning and improvement, exploratory testing. Quality advocacy: Quality Champions, cross-functional collaboration, collective ownership of quality.</p></aside>
+</section>
+
+<!-- 15 · CONTENT: faint pinstripe -->
+<section class="slide surface-light bg-stripe" data-title="The toolbox">
+  <div class="in">
+    <p class="s-caption kicker" data-e="">Explore new tools</p>
+    <h2 class="s-heading h-fit" data-e="">A toolbox is only as useful as your ability to use the tools.</h2>
+    <div class="tools f" data-step="1">
+      <div class="tool-col">
+        <div class="tool"><b data-e="">Automation</b><p data-e="">Selenium, Playwright, JUnit, TestNG, Cucumber</p></div>
+        <div class="tool"><b data-e="">CI/CD</b><p data-e="">Jenkins, CircleCI, Travis CI, GitHub and GitLab Actions</p></div>
+        <div class="tool"><b data-e="">Environments</b><p data-e="">Docker, Kubernetes</p></div>
+        <div class="tool"><b data-e="">Talking</b><p data-e="">Slack, Microsoft Teams</p></div>
+      </div>
+      <div class="tool-col">
+        <div class="tool"><b data-e="">Docs and tracking</b><p data-e="">Confluence, Jira</p></div>
+        <div class="tool"><b data-e="">Monitoring</b><p data-e="">Datadog, New Relic</p></div>
+        <div class="tool"><b data-e="">Tech debt</b><p data-e="">SonarQube</p></div>
+        <div class="tool"><b data-e="">Learning</b><p data-e="">Ministry of Testing, LinkedIn Learning, Coursera, Udemy</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="acts" aria-hidden="true"><i>0<span> Start</span></i><i>1<span> Champion</span></i><i>2<span> Treadmills</span></i><i>3<span> Path</span></i><i class="now">4<span> Ways off</span></i><i>5<span> Habit</span></i></div>
+  <aside class="notes"><p><b>Automation:</b> Selenium, Playwright, JUnit, TestNG, Cucumber.</p><p><b>CI/CD:</b> Jenkins, CircleCI, Travis CI (plus GitHub/GitLab Actions).</p><p><b>Containerisation and orchestration:</b> Docker (containerisation), Kubernetes (orchestration).</p><p><b>Communication:</b> Slack, Microsoft Teams.</p><p><b>Documentation and task tracking:</b> Confluence (documentation), Jira (task tracking).</p><p><b>Performance monitoring:</b> Datadog, New Relic.</p><p><b>Technical debt management:</b> SonarQube.</p><p><b>Training and learning:</b> Ministry of Testing, LinkedIn Learning, Coursera, Udemy.</p><p><b>Artificial intelligence:</b> AI for test generation, anomaly detection and predictive analysis. Use it as a second brain and for body doubling. This was sort of becoming a thing just as I was giving the talk, but we weren't seeing the results we do today. "Whos holding what now?" Sort of touches on this, but I'd love to do a deeper dive with others.</p></aside>
+</section>
+
+<!-- 16 · CONTENT: lanyard spine, with the ripple -->
+<section class="slide surface-light bg-spine" data-title="The ripple effect">
+  <div class="in ripple-in">
+    <p class="s-caption kicker" data-e="">Beyond the team</p>
+    <h2 class="s-heading" data-e="">Explore the ripple effect.</h2>
+    <div class="items f" data-step="1">
+      <p data-e="">Think beyond your own team</p>
+      <p data-e="">Work with leadership, and with employee resource groups</p>
+      <p data-e="">Fix problems outside the code</p>
+    </div>
+    <div class="card card--sticker band f" data-step="2"><p class="s-sub" data-e="">"Quality through happiness."</p></div>
+  </div>
+  <svg class="motif" viewBox="0 0 600 600" style="left:920px;top:130px;width:580px;height:580px" role="img" aria-label="Four rings spreading out from the team: leadership, the organisation, employee resource groups">
+    <circle cx="300" cy="300" r="285" style="fill:color-mix(in srgb, var(--concept) 16%, var(--light));stroke:var(--ink)" stroke-width="5" stroke-dasharray="14 10"></circle>
+    <circle cx="300" cy="300" r="215" style="fill:color-mix(in srgb, var(--concept) 34%, var(--light));stroke:var(--ink)" stroke-width="5"></circle>
+    <circle cx="300" cy="300" r="145" style="fill:color-mix(in srgb, var(--concept) 58%, var(--light));stroke:var(--ink)" stroke-width="5"></circle>
+    <circle cx="300" cy="300" r="75" style="fill:var(--concept);stroke:var(--ink)" stroke-width="6"></circle>
+    <g font-weight="700" text-anchor="middle" style="font-family:var(--font-body);fill:var(--ink)">
+      <text x="300" y="311" font-size="32">Team</text>
+      <text x="300" y="196" font-size="27">Leadership</text>
+      <text x="300" y="125" font-size="27">Organisation</text>
+      <text x="300" y="55" font-size="27">Resource groups</text>
+    </g>
+  </svg>
+  <div class="acts" aria-hidden="true"><i>0<span> Start</span></i><i>1<span> Champion</span></i><i>2<span> Treadmills</span></i><i>3<span> Path</span></i><i class="now">4<span> Ways off</span></i><i>5<span> Habit</span></i></div>
+  <aside class="notes"><p>This slide looks at impact beyond the team: engaging with leadership and wider organisational quality, including through happiness initiatives.</p><p><b>Impact beyond the team:</b> engage with leadership and the wider organisation.</p><p>Work with employee resource groups.</p><p>Real-world examples of wider-impact initiatives: diversity of viewpoints, specialists in different areas.</p><p>Encourage people to think beyond their own teams.</p><p><b>"Quality through happiness."</b></p><p>Fixing issues outside the code can make a big difference.</p></aside>
+</section>
+
+<!-- ================= 5 · Habit ================= -->
+
+<!-- 17 · CONTENT: pin cluster, alternate light -->
+<section class="slide surface-alt" data-title="Take home">
+  <div class="pin-cluster" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="in">
+    <p class="s-caption kicker" data-e="">To take home</p>
+    <div class="takes">
+      <div class="take f" data-step="1"><div class="n">1</div><div><p class="t" data-e="">Embrace Quality Champions</p><p class="d" data-e="">They grow a proactive culture of quality, within and across teams.</p></div></div>
+      <div class="take f" data-step="2"><div class="n">2</div><div><p class="t" data-e="">Balance manual and automated testing</p><p class="d" data-e="">Use each for what it's good at.</p></div></div>
+      <div class="take f" data-step="3"><div class="n">3</div><div><p class="t" data-e="">Move from reactive to proactive</p><p class="d" data-e="">Shift left, and keep the feedback loops short.</p></div></div>
+      <div class="take f" data-step="4"><div class="n">4</div><div><p class="t" data-e="">Work across roles</p><p class="d" data-e="">Share what you know, so everyone owns quality together.</p></div></div>
+      <div class="take f" data-step="5"><div class="n">5</div><div><p class="t" data-e="">Keep learning</p><p class="d" data-e="">Practices, tools and ideas move on. So can we.</p></div></div>
+      <div class="card card--sticker band f" data-step="6"><p class="t" data-e="">Quality is everyone's responsibility. Our job is to facilitate, not own, quality.</p></div>
+    </div>
+  </div>
+  <div class="acts" aria-hidden="true"><i>0<span> Start</span></i><i>1<span> Champion</span></i><i>2<span> Treadmills</span></i><i>3<span> Path</span></i><i>4<span> Ways off</span></i><i class="now">5<span> Habit</span></i></div>
+  <aside class="notes"><p><b>Key takeaways</b></p><p>1. <b>Embrace Quality Champions.</b> They build a proactive culture of quality within and across teams.</p><p>2. <b>Balance manual and automated testing.</b> Aim for a balance that uses each for its particular strengths.</p><p>3. <b>Adopt proactive QA practices.</b> Move from reactive to proactive QA, using strategies like shift left and continuous feedback loops to catch and fix issues early.</p><p>4. <b>Encourage cross-functional collaboration.</b> Promote collaboration and knowledge sharing across the whole team, so everyone owns quality together.</p><p>5. <b>Invest in continuous learning and improvement.</b> Keep up with best practices, tools and technologies that can improve quality.</p><p><span class="by later">[Later writing: The Navigator Problem, 2025]</span> The closing band: "Quality is everyone's responsibility. Our job is to facilitate, not own, quality." </p></aside>
+</section>
+
+<!-- 18 · CROSSING OUT: back towards the dark close -->
+<section class="slide cross-out" data-title="A habit">
+  <div class="cross-band light"><h2 class="s-display" data-e="">Quality is not an act,</h2></div>
+  <div class="cross-band dark">
+    <p class="s-display accent" data-e="">it is a habit.</p>
+    <p class="s-caption" data-e="">After Aristotle</p>
+  </div>
+  <div class="acts" aria-hidden="true"><i>0<span> Start</span></i><i>1<span> Champion</span></i><i>2<span> Treadmills</span></i><i>3<span> Path</span></i><i>4<span> Ways off</span></i><i class="now">5<span> Habit</span></i></div>
+  <aside class="notes"><p>"Quality is not an act, it is a habit." (Aristotle)<br>NOTE: The well-known line, "Excellence, then, is not an act, but a habit", is Will Durant's summary of Aristotle in The Story of Philosophy (1926)</p><p><b>Extended summary:</b> Quality is not an act, it's a habit. Build quality-focused habits for excellence that lasts.</p></aside>
+</section>
+
+<!-- 19 · CLOSE: dark -->
+<section class="slide surface-dark" data-title="Thank you">
+  <div class="in tight">
+    <p class="s-caption kicker" data-e="">Thank you</p>
+    <h2 class="s-heading h-fit" data-e="">Standing on the shoulders of others</h2>
+    <div class="close-grid">
+      <div class="refs">
+        <div class="ref"><b data-e="">Callum Akehurst-Ryan</b><p data-e="">Selling testing into a project</p></div>
+        <div class="ref"><b data-e="">Jitesh Gosai</b><p data-e="">Speed vs quality: why not both?</p></div>
+        <div class="ref"><b data-e="">Thomas Shipley</b><p data-e="">Planning to persuade others</p></div>
+      </div>
+      <div class="close-side">
+        <div class="qr-box"><div class="qr-code"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges" role="img" aria-label="QR code for darcdm.github.io/QualityTreadmill"><path stroke="#1b1b1b" d="M0 0.5h7m2 0h1m1 0h1m1 0h2m3 0h1m3 0h7m-29 1h1m5 0h1m1 0h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m1 0h2m1 0h2m2 0h1m3 0h2m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h2m1 0h3m2 0h2m1 0h2m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h1m1 0h3m2 0h4m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m3 0h1m1 0h1m1 0h1m1 0h2m4 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-21 1h1m2 0h1m2 0h1m1 0h1m2 0h1m-20 1h1m5 0h1m1 0h2m3 0h3m1 0h2m2 0h2m2 0h3m-28 1h4m1 0h1m1 0h1m1 0h7m1 0h3m3 0h2m1 0h2m-28 1h1m2 0h1m1 0h4m1 0h1m4 0h1m1 0h1m2 0h1m2 0h1m-22 1h1m1 0h1m2 0h1m2 0h1m3 0h2m4 0h1m3 0h2m-24 1h2m2 0h3m1 0h3m2 0h1m1 0h1m1 0h1m2 0h2m4 0h1m-29 1h1m1 0h4m2 0h3m1 0h2m1 0h2m2 0h2m1 0h3m2 0h2m-29 1h2m4 0h2m2 0h1m3 0h2m2 0h1m3 0h1m2 0h2m-27 1h1m3 0h1m2 0h3m1 0h1m2 0h1m5 0h3m1 0h1m1 0h1m1 0h1m-29 1h7m3 0h1m1 0h6m1 0h1m1 0h1m1 0h1m1 0h2m-27 1h1m2 0h3m3 0h1m1 0h3m2 0h1m2 0h2m1 0h3m1 0h3m-29 1h2m2 0h1m1 0h1m1 0h2m3 0h1m1 0h1m1 0h1m1 0h2m3 0h2m2 0h1m-29 1h1m2 0h1m1 0h1m4 0h2m8 0h1m1 0h1m1 0h1m-25 1h1m4 0h2m2 0h1m1 0h3m2 0h2m2 0h5m1 0h3m-21 1h1m2 0h5m2 0h3m3 0h2m-26 1h7m4 0h5m2 0h3m1 0h1m1 0h3m-27 1h1m5 0h1m2 0h1m1 0h2m1 0h1m1 0h1m2 0h2m3 0h1m3 0h1m-29 1h1m1 0h3m1 0h1m4 0h1m1 0h3m3 0h7m1 0h1m-28 1h1m1 0h3m1 0h1m5 0h1m2 0h5m1 0h1m3 0h2m1 0h1m-29 1h1m1 0h3m1 0h1m3 0h2m1 0h4m3 0h8m-28 1h1m5 0h1m3 0h3m3 0h1m1 0h1m2 0h2m1 0h3m1 0h1m-29 1h7m1 0h2m2 0h1m1 0h1m2 0h1m1 0h1m2 0h3m1 0h1"/></svg></div><p class="s-caption"><b>Slides</b><br>darcdm.github.io/QualityTreadmill</p></div>
+        <p class="s-caption" data-e="">Luke LR · <br>Images: <i>The Tread-Mill</i> (British Library). Titian, <i>Sisyphus</i> (Prado). Photo: Oliver Denton</p>
+      </div>
+    </div>
+    <div class="card about"><b data-e="">About this version</b><p class="s-caption" data-e="">An updated version of my 2023 talk. The original slides used AI-generated images. Where I stand on AI and art has changed since then, so this version uses new images instead.</p></div>
+  </div>
+  <div class="acts" aria-hidden="true"><i>0<span> Start</span></i><i>1<span> Champion</span></i><i>2<span> Treadmills</span></i><i>3<span> Path</span></i><i>4<span> Ways off</span></i><i class="now">5<span> Habit</span></i></div>
+  <div class="slide-lanyard"></div>
+  <aside class="notes"><p>I couldn't have done this without standing on the shoulders of all those who have come before me. I can't name every influence in my life, but these are some of the most recent standouts:</p><p><b>Most recent inspiration:</b> <i>Selling testing into a project</i>: Callum Akehurst-Ryan. <i>Speed vs Quality: Why not both</i>: Jitesh Gosai. <i>Planning to persuade others</i>: Thomas Shipley.</p><p>About this version: the 2023 slides used AI-generated images. Where I stand on AI and art has changed since then, so I've rebuilt it without them.</p><p>Image credits: "The Tread-Mill", a broadside about Brixton Prison's treadmill (British Library, dated c. 1817), public domain via Wikimedia Commons, on slide 1. Sisyphus by Titian (1548–49, Museo del Prado, Madrid), public domain via Wikimedia Commons, on slide 9. Speaker photo by Oliver Denton (MoTaCon 2026), on slide 2. The drawings are simple shapes coded into the slides. Full list in <i>Images/CREDITS.md</i>.</p></aside>
+</section>
+
+</div>
+<script>
+/* ===== Deck engine + editor. Everything with data-ui is chrome and is stripped on save. ===== */
+(function () {
+  const W = 1600, H = 900;
+  const stage = document.querySelector('.stage');
+  const slides = [...document.querySelectorAll('.slide')];
+  let i = 0, step = 0, editing = false, dirty = false, handle = null, lastI = -1;
+  // Editing only works on the local file. Anywhere on the web the deck is view-only.
+  const READONLY = location.protocol !== 'file:';
+  const touch = matchMedia('(pointer: coarse)').matches;
+
+  // ---------- chrome ----------
+  const el = (tag, cls, html) => { const e = document.createElement(tag); e.className = cls; e.dataset.ui = ''; if (html) e.innerHTML = html; document.body.appendChild(e); return e; };
+  const count = el('div', 'ui-count');
+  const notes = el('div', 'ui-notes', '<h4></h4><div class="body"></div>');
+  const notesTitle = notes.querySelector('h4'), notesBody = notes.querySelector('.body');
+  // From the Starter deck: screen readers hear one slide at a time, and its heading when it changes
+  const announce = el('div', 'sr-only'); announce.setAttribute('aria-live', 'polite');
+  slides.forEach((s, n) => { s.setAttribute('aria-roledescription', 'slide'); s.setAttribute('aria-label', (n + 1) + ' of ' + slides.length); });
+  const bar = el('div', 'ui-bar',
+    '<b>Editing</b><span class="state">Saved</span>' +
+    '<button class="ghost" data-act="prev" title="Previous slide (PageUp)">‹</button>' +
+    '<button class="ghost" data-act="next" title="Next slide (PageDown)">›</button>' +
+    '<button data-act="save" title="Ctrl+S">Save</button>' +
+    '<button class="ghost" data-act="md" title="Download all speaker notes as Markdown">Notes .md</button>' +
+    '<button class="ghost" data-act="done" title="E">Done</button>');
+  const state = bar.querySelector('.state');
+  const hint = el('div', 'ui-hint', touch ? 'Tap or swipe to move · Notes button for speaker notes'
+    : READONLY ? '→ next · ← back · N notes · F fullscreen' : '→ next · ← back · N notes · E edit · Ctrl+S save · F fullscreen');
+  setTimeout(() => hint.classList.add('fade'), 4500);
+
+  // touch / mouse button bar (shown on touch screens)
+  const fsEl = document.documentElement;
+  const canFs = !!(fsEl.requestFullscreen || fsEl.webkitRequestFullscreen);
+  const isFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  function toggleFs() {
+    if (isFs()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else if (canFs) (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl);
+  }
+  function toggleNotes() { document.body.classList.toggle('show-notes'); padNotes.classList.toggle('on', document.body.classList.contains('show-notes')); fit(); }
+  const pad = el('div', 'ui-pad',
+    '<button data-p="prev" aria-label="Previous">‹</button>' +
+    '<button data-p="notes" aria-label="Speaker notes">Notes</button>' +
+    (canFs ? '<button data-p="fs" aria-label="Fullscreen">⛶</button>' : '') +
+    '<button data-p="next" aria-label="Next">›</button>');
+  const padNotes = pad.querySelector('[data-p="notes"]');
+  pad.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    e.stopPropagation();
+    ({ prev: () => prev(), next: () => next(), notes: toggleNotes, fs: toggleFs })[b.dataset.p]();
+  });
+  let dimT; const wake = () => { pad.classList.remove('dim'); clearTimeout(dimT); dimT = setTimeout(() => pad.classList.add('dim'), 3500); };
+  addEventListener('touchstart', wake, { passive: true }); wake();
+
+  // ---------- layout ----------
+  // when the notes panel is open, the slide shrinks to sit above it
+  function fit() {
+    const nh = document.body.classList.contains('show-notes') ? notes.offsetHeight : 0;
+    document.body.style.setProperty('--notes-h', nh + 'px');
+    const avail = innerHeight - nh;
+    stage.style.top = (avail / 2) + 'px';
+    stage.style.transform = 'translate(-50%,-50%) scale(' + Math.min(innerWidth / W, avail / H) + ')';
+  }
+  addEventListener('resize', fit);
+
+  // ---------- builds ----------
+  const steps = s => Math.max(0, ...[...s.querySelectorAll('[data-step]')].map(e => +e.dataset.step));
+  function render() {
+    slides.forEach((s, n) => { const on = n === i; s.classList.toggle('active', on); s.toggleAttribute('inert', !on); s.setAttribute('aria-hidden', String(!on)); });
+    slides[i].querySelectorAll('[data-step]').forEach(e => e.classList.toggle('on', editing || +e.dataset.step <= step));
+    count.textContent = (i + 1) + ' / ' + slides.length;
+    notesTitle.textContent = (i + 1) + ' · ' + (slides[i].dataset.title || '') + ' · speaker notes';
+    const a = slides[i].querySelector('.notes');
+    notesBody.innerHTML = a ? a.innerHTML : '';
+    if (i !== lastI) { const h = slides[i].querySelector('h1, h2'); if (lastI !== -1) announce.textContent = 'Slide ' + (i + 1) + ': ' + (h ? h.textContent : ''); lastI = i; }
+    try { history.replaceState(null, '', '#' + (i + 1)); } catch (e) {}
+    fit();
+  }
+  function next() { if (!editing && step < steps(slides[i])) step++; else if (i < slides.length - 1) { i++; step = 0; } render(); }
+  function prev() { if (!editing && step > 0) step--; else if (i > 0) { i--; step = editing ? 0 : steps(slides[i]); } render(); }
+  function go(n) { i = Math.max(0, Math.min(slides.length - 1, n)); step = 0; render(); }
+
+  // ---------- editing ----------
+  const markDirty = v => { dirty = v; state.textContent = v ? 'Unsaved changes' : 'Saved'; state.classList.toggle('dirty', v); };
+  function setEditing(on) {
+    if (READONLY && on) return;
+    editing = on;
+    document.body.classList.toggle('editing', on);
+    if (on) document.body.classList.add('show-notes');
+    document.querySelectorAll('[data-e]').forEach(e => { if (on) e.setAttribute('contenteditable', 'true'); else e.removeAttribute('contenteditable'); });
+    if (on) notesBody.setAttribute('contenteditable', 'true'); else notesBody.removeAttribute('contenteditable');
+    if (!on && document.activeElement) document.activeElement.blur();
+    fit();
+    step = 0; render();
+  }
+  stage.addEventListener('input', () => markDirty(true));
+  notesBody.addEventListener('input', () => {
+    fit();
+    let a = slides[i].querySelector('.notes');
+    if (!a) { a = document.createElement('aside'); a.className = 'notes'; slides[i].appendChild(a); }
+    a.innerHTML = notesBody.innerHTML; markDirty(true);
+  });
+  // paste as plain text so styling from elsewhere doesn't sneak in
+  document.addEventListener('paste', e => {
+    if (!editing || !e.target.closest('[contenteditable]')) return;
+    e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text'));
+  });
+
+  // ---------- saving ----------
+  function serialise() {
+    const root = document.documentElement.cloneNode(true);
+    root.querySelectorAll('[data-ui]').forEach(e => e.remove());
+    root.querySelectorAll('[contenteditable]').forEach(e => e.removeAttribute('contenteditable'));
+    root.querySelectorAll('.slide').forEach(s => { s.classList.remove('active'); ['inert', 'aria-hidden', 'aria-label', 'aria-roledescription'].forEach(a => s.removeAttribute(a)); });
+    root.querySelectorAll('[data-step]').forEach(e => e.classList.remove('on'));
+    root.querySelectorAll('[class=""]').forEach(e => e.removeAttribute('class'));
+    const st = root.querySelector('.stage'); st.removeAttribute('style');
+    // keep the concept class on <body>; drop only the runtime ones
+    const b = root.querySelector('body'); b.classList.remove('editing', 'show-notes'); b.removeAttribute('style');
+    return '<!doctype html>\n' + root.outerHTML + '\n';
+  }
+  const fileName = (() => { try { return decodeURIComponent(location.pathname.split('/').pop()) || 'deck.html'; } catch (e) { return 'deck.html'; } })();
+  const idb = (mode, fn) => new Promise((res, rej) => {
+    const r = indexedDB.open('deck-editor', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('h');
+    r.onsuccess = () => { const t = r.result.transaction('h', mode); const q = fn(t.objectStore('h')); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); };
+    r.onerror = () => rej(r.error);
+  });
+  const handleKey = location.pathname;
+  async function getHandle() { try { return await idb('readonly', s => s.get(handleKey)); } catch (e) { return null; } }
+  async function putHandle(h) { try { await idb('readwrite', s => s.put(h, handleKey)); } catch (e) {} }
+  function download(text, name, type) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  async function save() {
+    const html = serialise();
+    if (!window.showSaveFilePicker) { download(html, fileName, 'text/html'); markDirty(false); state.textContent = 'Downloaded'; return; }
+    try {
+      if (!handle) handle = await getHandle();
+      if (handle && (await handle.queryPermission({ mode: 'readwrite' })) !== 'granted' &&
+          (await handle.requestPermission({ mode: 'readwrite' })) !== 'granted') handle = null;
+      if (!handle) {
+        handle = await window.showSaveFilePicker({ suggestedName: fileName, types: [{ description: 'HTML deck', accept: { 'text/html': ['.html'] } }] });
+        await putHandle(handle);
+      }
+      const w = await handle.createWritable(); await w.write(html); await w.close();
+      markDirty(false); state.textContent = 'Saved to ' + handle.name;
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+      download(html, fileName, 'text/html'); markDirty(false); state.textContent = 'Downloaded';
+    }
+  }
+  function notesMarkdown() {
+    const md = ['# Getting off the manual testing treadmill · speaker notes', ''];
+    slides.forEach((s, n) => {
+      md.push('## ' + (n + 1) + ' · ' + (s.dataset.title || ''), '');
+      const a = s.querySelector('.notes');
+      if (a) [...a.querySelectorAll('p')].forEach(p => md.push(p.classList.contains('ref-h') ? '### ' + toMd(p) : p.classList.contains('ref') ? '- ' + toMd(p) : toMd(p), ''));
+    });
+    return md.join('\n');
+  }
+  function toMd(node) {
+    return [...node.childNodes].map(c => {
+      if (c.nodeType === 3) return c.textContent;
+      const t = toMd(c), tag = c.tagName;
+      return tag === 'B' || tag === 'STRONG' ? '**' + t + '**' : tag === 'EM' || tag === 'I' ? '*' + t + '*' : t;
+    }).join('');
+  }
+  addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+  bar.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    ({ prev, next, save, done: () => setEditing(false), md: () => download(notesMarkdown(), 'speaker-notes.md', 'text/markdown') })[b.dataset.act]();
+  });
+
+  // ---------- keys ----------
+  addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { if (READONLY) return; e.preventDefault(); if (editing) save(); return; }
+    const typing = e.target.closest && e.target.closest('[contenteditable]');
+    if (typing) {
+      if (e.key === 'Escape') e.target.blur();
+      else if (e.key === 'PageDown') { e.preventDefault(); e.target.blur(); next(); }
+      else if (e.key === 'PageUp') { e.preventDefault(); e.target.blur(); prev(); }
+      return;
+    }
+    const k = e.key.toLowerCase();
+    if (['arrowright', 'pagedown', ' '].includes(k)) { e.preventDefault(); next(); }
+    else if (['arrowleft', 'pageup'].includes(k)) { e.preventDefault(); prev(); }
+    else if (k === 'home') go(0);
+    else if (k === 'end') go(slides.length - 1);
+    else if (k === 'n') toggleNotes();
+    else if (k === 'e') setEditing(!editing);
+    else if (k === 'f') toggleFs();
+  });
+  // click / tap: left third goes back, the rest goes forward. Swipe works too.
+  let sx = null, sy = 0, swiped = false;
+  stage.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; swiped = false; }, { passive: true });
+  stage.addEventListener('touchend', e => {
+    if (sx === null || editing) return;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { swiped = true; dx < 0 ? next() : prev(); }
+  });
+  stage.addEventListener('click', e => {
+    if (editing || swiped || e.target.closest('a')) { swiped = false; return; }
+    e.clientX < innerWidth / 3 ? prev() : next();
+  });
+
+  const m = location.hash.match(/^#(\d+)/);
+  if (m) i = Math.max(0, Math.min(slides.length - 1, +m[1] - 1));
+  if (/edit/.test(location.search)) setEditing(true);
+  render();
+})();
+</script>
+
+</body></html>
